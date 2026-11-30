@@ -11,10 +11,12 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
+/** Состояние экрана «Проекты». dialogMessage: текст ошибки для окна-уведомления. */
 data class ProjectsUiState(
     val isLoading: Boolean = true,
     val projects: List<Project> = emptyList(),
-    val error: String? = null
+    val error: String? = null,
+    val dialogMessage: String? = null
 )
 
 /** Логика экрана «Проекты». */
@@ -35,7 +37,11 @@ class ProjectsViewModel(
             _state.value = ProjectsUiState(isLoading = true)
             _state.value = when (val result = getProjects()) {
                 is Resource.Success -> ProjectsUiState(isLoading = false, projects = result.data)
-                is Resource.Failure -> ProjectsUiState(isLoading = false, error = result.message)
+                is Resource.Failure -> ProjectsUiState(
+                    isLoading = false,
+                    error = result.message,
+                    dialogMessage = result.message
+                )
             }
         }
     }
@@ -43,5 +49,10 @@ class ProjectsViewModel(
     /** Пользователь открыл проект: (пере)запускаем 3-минутное напоминание. */
     fun onProjectOpened(project: Project) {
         reminders.scheduleProjectInactivity(project.title)
+    }
+
+    /** Пользователь закрыл окно с ошибкой. */
+    fun onDialogDismissed() {
+        _state.value = _state.value.copy(dialogMessage = null)
     }
 }

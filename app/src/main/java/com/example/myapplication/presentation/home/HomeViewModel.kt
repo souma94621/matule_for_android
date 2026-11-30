@@ -16,7 +16,11 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-/** Всё, что нужно экрану «Главная» для отрисовки. fromCache: показаны сохранённые данные (нет сети). */
+/**
+ * Всё, что нужно экрану «Главная» для отрисовки.
+ * fromCache: показаны сохранённые данные (нет сети).
+ * dialogMessage: текст ошибки для окна-уведомления.
+ */
 data class HomeUiState(
     val isLoading: Boolean = true,
     val banners: List<Banner> = emptyList(),
@@ -25,7 +29,8 @@ data class HomeUiState(
     val selectedCategoryId: String? = null,
     val query: String = "",
     val fromCache: Boolean = false,
-    val error: String? = null
+    val error: String? = null,
+    val dialogMessage: String? = null
 )
 
 /** Логика экрана «Главная»: загрузка (с кэшем), фильтр по категории, поиск. */
@@ -55,7 +60,11 @@ class HomeViewModel(
                     products = result.data.products,
                     fromCache = result.data.fromCache
                 )
-                is Resource.Failure -> HomeUiState(isLoading = false, error = result.message)
+                is Resource.Failure -> HomeUiState(
+                    isLoading = false,
+                    error = result.message,
+                    dialogMessage = result.message
+                )
             }
         }
     }
@@ -72,6 +81,11 @@ class HomeViewModel(
         reloadProducts(withDelay = true)
     }
 
+    /** Пользователь закрыл окно с ошибкой. */
+    fun onDialogDismissed() {
+        _state.update { it.copy(dialogMessage = null) }
+    }
+
     private fun reloadProducts(withDelay: Boolean) {
         productsJob?.cancel()
         productsJob = viewModelScope.launch {
@@ -80,7 +94,7 @@ class HomeViewModel(
             when (val result = getProducts(s.selectedCategoryId, s.query.ifBlank { null })) {
                 is Resource.Success ->
                     _state.update { it.copy(products = result.data, error = null, fromCache = false) }
-                is Resource.Failure -> _state.update { it.copy(error = result.message) }
+                is Resource.Failure -> _state.update { it.copy(dialogMessage = result.message) }
             }
         }
     }

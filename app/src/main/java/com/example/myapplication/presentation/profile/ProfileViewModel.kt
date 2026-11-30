@@ -10,12 +10,15 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
+/** Состояние экрана «Профиль». dialogMessage: текст ошибки для окна-уведомления. */
 data class ProfileUiState(
     val isLoading: Boolean = true,
     val user: User? = null,
-    val error: String? = null
+    val error: String? = null,
+    val dialogMessage: String? = null
 )
 
+/** Логика экрана «Профиль». */
 class ProfileViewModel(private val getProfile: GetProfileUseCase) : ViewModel() {
 
     private val _state = MutableStateFlow(ProfileUiState())
@@ -30,8 +33,17 @@ class ProfileViewModel(private val getProfile: GetProfileUseCase) : ViewModel() 
             _state.value = ProfileUiState(isLoading = true)
             _state.value = when (val result = getProfile()) {
                 is Resource.Success -> ProfileUiState(isLoading = false, user = result.data)
-                is Resource.Failure -> ProfileUiState(isLoading = false, error = result.message)
+                is Resource.Failure -> ProfileUiState(
+                    isLoading = false,
+                    error = result.message,
+                    dialogMessage = result.message
+                )
             }
         }
+    }
+
+    /** Пользователь закрыл окно с ошибкой. */
+    fun onDialogDismissed() {
+        _state.value = _state.value.copy(dialogMessage = null)
     }
 }

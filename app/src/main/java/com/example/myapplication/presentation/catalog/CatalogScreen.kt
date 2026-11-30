@@ -4,6 +4,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -23,6 +24,7 @@ import com.example.myapplication.domain.model.Product
 import com.example.myapplication.presentation.common.ProductSheet
 import com.example.uikit.components.MatuleButton
 import com.example.uikit.components.MatuleCard
+import com.example.uikit.components.MatuleErrorDialog
 import com.example.uikit.components.MatuleHeader
 import com.example.uikit.components.MatuleSearchField
 import com.example.uikit.theme.MatuleError
@@ -63,7 +65,7 @@ fun CatalogScreen(
             }
 
             else -> LazyColumn(
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),
+                contentPadding = PaddingValues(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 if (current.products.isEmpty()) {
@@ -90,5 +92,9 @@ fun CatalogScreen(
             onToggle = { onToggleCart(product) },
             onDismiss = { selectedProduct = null }
         )
+    }
+
+    current.dialogMessage?.let { message ->
+        MatuleErrorDialog(message = message, onDismiss = viewModel::onDialogDismissed)
     }
 }

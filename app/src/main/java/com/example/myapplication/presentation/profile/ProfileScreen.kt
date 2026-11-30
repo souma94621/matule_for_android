@@ -25,6 +25,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.uikit.components.MatuleButton
+import com.example.uikit.components.MatuleErrorDialog
 import com.example.uikit.theme.MatuleError
 import com.example.uikit.theme.MatulePrimary
 import com.example.uikit.theme.MatuleTextSecondary
@@ -106,5 +107,9 @@ fun ProfileScreen(
                 .clickable(onClick = onLogout)
                 .padding(vertical = 8.dp)
         )
+    }
+
+    current.dialogMessage?.let { message ->
+        MatuleErrorDialog(message = message, onDismiss = viewModel::onDialogDismissed)
     }
 }
