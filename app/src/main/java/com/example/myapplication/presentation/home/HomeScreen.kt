@@ -31,6 +31,7 @@ import com.example.uikit.components.MatuleBannerGradients
 import com.example.uikit.components.MatuleButton
 import com.example.uikit.components.MatuleCard
 import com.example.uikit.components.MatuleChip
+import com.example.uikit.components.MatuleErrorDialog
 import com.example.uikit.components.MatuleSearchField
 import com.example.uikit.theme.MatuleError
 import com.example.uikit.theme.MatulePrimary
@@ -149,6 +150,10 @@ fun HomeScreen(
             onToggle = { onToggleCart(product) },
             onDismiss = { selectedProduct = null }
         )
+    }
+
+    current.dialogMessage?.let { message ->
+        MatuleErrorDialog(message = message, onDismiss = viewModel::onDialogDismissed)
     }
 }
 

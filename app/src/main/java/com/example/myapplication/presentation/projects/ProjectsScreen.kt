@@ -26,6 +26,7 @@ import com.example.myapplication.domain.util.formatDaysAgo
 import com.example.myapplication.domain.util.formatIsoDate
 import com.example.uikit.components.MatuleBottomSheet
 import com.example.uikit.components.MatuleButton
+import com.example.uikit.components.MatuleErrorDialog
 import com.example.uikit.components.MatuleHeader
 import com.example.uikit.components.MatuleProjectCard
 import com.example.uikit.theme.MatuleError
@@ -97,6 +98,10 @@ fun ProjectsScreen(
             Info("Кому", project.recipient)
             Info("Источник описания", project.descriptionSource)
         }
+    }
+
+    current.dialogMessage?.let { message ->
+        MatuleErrorDialog(message = message, onDismiss = viewModel::onDialogDismissed)
     }
 }
 

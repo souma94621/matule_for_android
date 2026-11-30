@@ -14,12 +14,14 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+/** Состояние экрана «Каталог». dialogMessage: текст ошибки для окна-уведомления. */
 data class CatalogUiState(
     val isLoading: Boolean = true,
     val products: List<Product> = emptyList(),
     val categoryNames: Map<String, String> = emptyMap(),
     val query: String = "",
-    val error: String? = null
+    val error: String? = null,
+    val dialogMessage: String? = null
 )
 
 /** Логика экрана «Каталог»: загрузка и поиск. */
@@ -46,7 +48,8 @@ class CatalogViewModel(
                 isLoading = false,
                 products = (products as? Resource.Success)?.data.orEmpty(),
                 categoryNames = (categories as? Resource.Success)?.data.orEmpty().associate { it.id to it.name },
-                error = (products as? Resource.Failure)?.message
+                error = (products as? Resource.Failure)?.message,
+                dialogMessage = (products as? Resource.Failure)?.message
             )
         }
     }
@@ -59,8 +62,13 @@ class CatalogViewModel(
             delay(300)
             when (val result = getProducts(null, query.ifBlank { null })) {
                 is Resource.Success -> _state.update { it.copy(products = result.data, error = null) }
-                is Resource.Failure -> _state.update { it.copy(error = result.message) }
+                is Resource.Failure -> _state.update { it.copy(dialogMessage = result.message) }
             }
         }
+    }
+
+    /** Пользователь закрыл окно с ошибкой. */
+    fun onDialogDismissed() {
+        _state.update { it.copy(dialogMessage = null) }
     }
 }
